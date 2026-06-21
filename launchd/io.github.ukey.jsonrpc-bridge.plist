@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>io.github.ukey.jsonrpc-bridge</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/UKey-Bridge/bin/ukey-bridge-service</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>21061</string>
+        <string>--log-level</string>
+        <string>info</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Library/UKey-Bridge/log/stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Library/UKey-Bridge/log/stderr.log</string>
+
+    <key>WorkingDirectory</key>
+    <string>/Library/UKey-Bridge</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>UKEY_ROOT</key>
+        <string>/Library/UKey-Bridge</string>
+        <key>UKEY_HOST</key>
+        <string>127.0.0.1</string>
+        <key>UKEY_PORT</key>
+        <string>21061</string>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    </dict>
+
+    <key>ProcessType</key>
+    <string>Interactive</string>
+
+    <key>Nice</key>
+    <integer>0</integer>
+
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+</dict>
+</plist>
