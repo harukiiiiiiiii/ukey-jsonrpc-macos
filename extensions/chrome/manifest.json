@@ -10,15 +10,20 @@
   ],
   "host_permissions": [
     "https://127.0.0.1:21061/*",
-    "https://*.vendor.example/*",
-    "https://*.beijing.gov.cn/*"
+    "https://portal-a.example.cn/*",
+    "https://www.portal-a.example.cn/*",
+    "https://*.corp.example.cn/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": [
+        "https://portal-a.example.cn/*",
+        "https://www.portal-a.example.cn/*",
+        "https://*.corp.example.cn/*"
+      ],
       "js": ["inject.js"],
       "run_at": "document_start",
       "all_frames": true
