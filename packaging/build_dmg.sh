@@ -12,7 +12,7 @@ DIST_DIR="$ROOT_DIR/dist"
 PKG_ID="io.github.ukey.jsonrpc-macos"
 PKG_NAME="UKey-JSONRPC-Bridge.pkg"
 DMG_NAME="UKey-JSONRPC-Bridge.dmg"
-VERSION="2.1.0"
+VERSION="2.1.1"
 
 SITE_PACKAGES="$(python3 - <<'PY'
 import site

@@ -5,7 +5,7 @@ def test_upgrade_installation_contract():
     build = Path("packaging/build_dmg.sh").read_text()
 
     assert 'PKG_ID="io.github.ukey.jsonrpc-macos"' in build
-    assert 'VERSION="2.1.0"' in build
+    assert 'VERSION="2.1.1"' in build
     assert "pkgutil --forget io.github.ukey.jsonrpc-macos" in build
     assert "pkgutil --forget io.github.ukey.jsonrpc-macos" in build
     assert 'SHARED_EXTENSION="/Users/Shared/UKey-Bridge-Extension"' in build
