@@ -16,9 +16,12 @@ from urllib.parse import unquote, urlsplit
 ALLOWED_ORIGIN_HOSTS = frozenset({
     "portal-a.example.cn",
     "www.portal-a.example.cn",
+    "portal-b.example.cn",
+    "www.portal-b.example.cn",
 })
 ALLOWED_ORIGIN_SUFFIXES = (
     ".corp.example.cn",
+    ".portal-b.example.cn",
 )
 
 # Chromium extension origin: chrome-extension://<32 a-p chars>

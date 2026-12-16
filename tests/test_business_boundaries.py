@@ -30,6 +30,9 @@ class TestSecurityHelpers(unittest.TestCase):
         self.assertTrue(origin_allowed("https://www.portal-a.example.cn"))
         self.assertTrue(origin_allowed("https://ebp.corp.example.cn"))
         self.assertTrue(origin_allowed("https://sub.portal.corp.example.cn"))
+        self.assertTrue(origin_allowed("https://portal-b.example.cn"))
+        self.assertTrue(origin_allowed("https://www.portal-b.example.cn"))
+        self.assertTrue(origin_allowed("https://sub.portal-b.example.cn"))
 
         # server._origin_allowed alias
         self.assertTrue(_origin_allowed("https://portal-a.example.cn"))
@@ -43,6 +46,10 @@ class TestSecurityHelpers(unittest.TestCase):
         self.assertFalse(origin_allowed("https://evil-portal-a.example.cn"))
         self.assertFalse(origin_allowed("https://portal-a.example.cn.evil.com"))
         self.assertFalse(origin_allowed("https://corp.example.cn"))  # suffix requires leading dot .corp.example.cn
+        self.assertFalse(origin_allowed("https://evil-portal-b.example.cn"))
+        self.assertFalse(origin_allowed("https://portal-b.example.cn.evil.com"))
+        self.assertFalse(origin_allowed("http://portal-b.example.cn"))
+        self.assertFalse(origin_allowed("https://portal-b.example.cn:8443"))
         self.assertFalse(origin_allowed("https://evil-corp.example.cn"))
         self.assertFalse(origin_allowed("https://user:pass@portal-a.example.cn"))
         self.assertFalse(origin_allowed("https://portal-a.example.cn:8443"))
