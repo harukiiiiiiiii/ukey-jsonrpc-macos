@@ -280,11 +280,18 @@ class DeviceManager:
             self._gm3000_info = info
             logger.info("GM3000 init: label=%s serial=%s", info.label, info.serial)
 
-            self._gm3000.enum_application()
-            self._gm3000.open_application("UKey-Application")
+            apps = self._gm3000.enum_application()
+            logger.info("GM3000 applications: %s", apps)
+            app_name = apps[0] if apps else "UKey-Application"
+            self._gm3000.open_application(app_name)
             conts = self._gm3000.enum_container()
             logger.info("GM3000 containers: %s", conts)
-            self._gm3000.open_container("personalCert00")
+            container_name = (
+                "personalCert00"
+                if (not conts or "personalCert00" in conts)
+                else conts[0]
+            )
+            self._gm3000.open_container(container_name)
 
             # Cache the signing certificate
             self._gm3000_cert = self._gm3000.export_certificate(sign=True)
