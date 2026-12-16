@@ -210,7 +210,7 @@ echo "Building DMG..."
 mkdir -p "$STAGE_DIR/dmg"
 install -m 0644 "$DIST_DIR/$PKG_NAME" "$STAGE_DIR/dmg/$PKG_NAME"
 ditto --norsrc --noextattr "$ROOT_DIR/extensions/chrome" "$STAGE_DIR/dmg/Chrome-Extension"
-install -m 0644 "$ROOT_DIR/docs/UKey-JSONRPC-Bridge-安装指南.md" "$STAGE_DIR/dmg/安装指南.md"
+install -m 0644 "$ROOT_DIR/docs/安装指南.md" "$STAGE_DIR/dmg/安装指南.md"
 cat > "$STAGE_DIR/dmg/README-安装说明.txt" <<'TXT'
 UKey JSON-RPC Bridge 安装说明
 

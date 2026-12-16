@@ -194,7 +194,7 @@ class APIHandler:
         config = get_config()
         return {
             "status": "ok",
-            "version": "2.1.2",
+            "version": "2.2.0",
             "service": "UKey JSON-RPC Bridge (macOS)",
             "timestamp": __import__("time").strftime(
                 "%Y-%m-%dT%H:%M:%SZ",
