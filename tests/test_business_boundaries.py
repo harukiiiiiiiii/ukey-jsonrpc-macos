@@ -76,6 +76,100 @@ class TestSecurityHelpers(unittest.TestCase):
         self.assertFalse(origin_allowed(invalid_ext_chars, allow_extension=True))
         self.assertFalse(origin_allowed(short_ext, allow_extension=True))
 
+    def test_origin_allowed_persistent_file_and_hot_reload(self):
+        orig_hosts = _security.ALLOWED_ORIGIN_HOSTS
+        orig_suffixes = _security.ALLOWED_ORIGIN_SUFFIXES
+        try:
+            _security.ALLOWED_ORIGIN_HOSTS = frozenset()
+            _security.ALLOWED_ORIGIN_SUFFIXES = ()
+            with tempfile.TemporaryDirectory() as tmpdir:
+                origins_file = Path(tmpdir) / "allowed_origins.txt"
+                with patch.dict(
+                    os.environ,
+                    {
+                        "UKEY_ALLOWED_ORIGINS_FILE": str(origins_file),
+                        "UKEY_ALLOWED_ORIGINS": "",
+                    },
+                    clear=False,
+                ):
+                    # Missing file -> empty allowlist
+                    self.assertFalse(origin_allowed("https://custom.example.cn"))
+
+                    # Write valid + invalid/unsafe entries
+                    origins_file.write_text(
+                        "\n".join([
+                            "# User-managed origins",
+                            "custom.example.cn  # inline comment",
+                            "https://direct.example.cn/",
+                            ".sub-a.example.cn",
+                            "*.sub-b.example.cn",
+                            # Unsafe / malformed entries must be ignored
+                            "*",
+                            ".*",
+                            ".cn",
+                            ".com",
+                            "http://insecure.example.cn",
+                            "https://badport.example.cn:8443",
+                            "https://badpath.example.cn/login",
+                        ]) + "\n",
+                        encoding="utf-8",
+                    )
+
+                    self.assertTrue(origin_allowed("https://custom.example.cn"))
+                    self.assertTrue(origin_allowed("https://direct.example.cn"))
+                    self.assertTrue(origin_allowed("https://app.sub-a.example.cn"))
+                    self.assertTrue(origin_allowed("https://app.sub-b.example.cn"))
+                    # Suffix does not match bare apex
+                    self.assertFalse(origin_allowed("https://sub-a.example.cn"))
+                    self.assertFalse(origin_allowed("https://sub-b.example.cn"))
+                    # Unsafe entries must never grant broad access
+                    self.assertFalse(origin_allowed("https://anything.cn"))
+                    self.assertFalse(origin_allowed("https://anything.com"))
+                    self.assertFalse(origin_allowed("http://insecure.example.cn"))
+                    self.assertFalse(origin_allowed("https://insecure.example.cn"))
+                    self.assertFalse(origin_allowed("https://badport.example.cn"))
+                    self.assertFalse(origin_allowed("https://badpath.example.cn"))
+
+                    # Hot-reload on update (bump mtime to guarantee stat change on coarse FS)
+                    st_before = origins_file.stat()
+                    origins_file.write_text("reloaded.example.cn\n", encoding="utf-8")
+                    os.utime(
+                        origins_file,
+                        ns=(st_before.st_atime_ns, st_before.st_mtime_ns + 2_000_000_000),
+                    )
+                    self.assertTrue(origin_allowed("https://reloaded.example.cn"))
+                    self.assertFalse(origin_allowed("https://custom.example.cn"))
+
+                    # Deleting the file revokes entries immediately
+                    origins_file.unlink()
+                    self.assertFalse(origin_allowed("https://reloaded.example.cn"))
+        finally:
+            _security.ALLOWED_ORIGIN_HOSTS = orig_hosts
+            _security.ALLOWED_ORIGIN_SUFFIXES = orig_suffixes
+
+    def test_origin_allowed_env_var(self):
+        orig_hosts = _security.ALLOWED_ORIGIN_HOSTS
+        orig_suffixes = _security.ALLOWED_ORIGIN_SUFFIXES
+        try:
+            _security.ALLOWED_ORIGIN_HOSTS = frozenset()
+            _security.ALLOWED_ORIGIN_SUFFIXES = ()
+            with tempfile.TemporaryDirectory() as tmpdir:
+                missing_file = Path(tmpdir) / "does-not-exist.txt"
+                with patch.dict(
+                    os.environ,
+                    {
+                        "UKEY_ALLOWED_ORIGINS_FILE": str(missing_file),
+                        "UKEY_ALLOWED_ORIGINS": "env-host.example.cn, *.env-sub.example.cn, .cn",
+                    },
+                    clear=False,
+                ):
+                    self.assertTrue(origin_allowed("https://env-host.example.cn"))
+                    self.assertTrue(origin_allowed("https://portal.env-sub.example.cn"))
+                    self.assertFalse(origin_allowed("https://anything.cn"))
+        finally:
+            _security.ALLOWED_ORIGIN_HOSTS = orig_hosts
+            _security.ALLOWED_ORIGIN_SUFFIXES = orig_suffixes
+
     def test_resolve_public_file_boundaries(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             base_dir = Path(tmpdir) / "safe_dir"

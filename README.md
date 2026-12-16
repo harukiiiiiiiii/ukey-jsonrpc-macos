@@ -148,8 +148,8 @@ block   = SM4-ECB-Encrypt(SM4 key, plain)[:16]
 ## 安全与会话说明
 
 - **公开文件访问**：`/data/{filename}` 仅允许访问配置中显式注册的公开文件；禁止任意路径遍历及目录逃逸。
-- **Origin 访问控制**：仅允许 `ukey_bridge/security.py` 中 `ALLOWED_ORIGIN_HOSTS` / `ALLOWED_ORIGIN_SUFFIXES` 列出的 HTTPS Origin 及本地 Chrome 扩展（HTTP 接口）；无 Origin 的本地 CLI/原生程序同样允许访问，未授权来源将被严格阻断。部署者需自行添加目标平台域名。
-- **新增平台域名**：接入新交易平台时，若日志出现 `Rejected HTTP origin`，在 `ukey_bridge/security.py` 的 `ALLOWED_ORIGIN_HOSTS` / `ALLOWED_ORIGIN_SUFFIXES` 中补上该域名即可（注意重新安装 pkg 会覆盖，请以仓库版本为准）。
+- **Origin 访问控制**：仅允许白名单内的 HTTPS Origin 及本地 Chrome 扩展（HTTP 接口）；无 Origin 的本地 CLI/原生程序同样允许访问，未授权来源将被严格阻断。仓库默认不预置任何平台域名。
+- **配置允许域名（持久化、支持热加载）**：编辑 `~/.ukey-bridge/allowed_origins.txt`（每行一条，支持 `#` 注释），可填写精确域名（如 `example.cn`）或子域后缀（如 `.example.cn` / `*.example.cn`），保存后自动热加载无需重启，且重装/升级 `.pkg` 不会覆盖该文件。亦可通过环境变量 `UKEY_ALLOWED_ORIGINS`（逗号或空白分隔）或 `UKEY_ALLOWED_ORIGINS_FILE` 指定自定义路径；若日志出现 `Rejected HTTP origin` 或 `Rejected WebSocket origin`，将对应域名加入白名单即可。
 - **无安装 Token 限制**：本地服务不要求安装授权 Token；此兼容性修复不对无 Origin 的本地程序进行身份认证，也不新增安装授权 Token 要求。
 - **WebSocket 会话绑定**：WebSocket Token 与具体连接 Socket 绑定；Socket 重连、断开或会话超时（30分钟）后旧 Token 立即失效，必须重新认证登录。
 - **HTTP 会话作用域**：HTTP 会话具备独立作用域，登出操作仅能注销请求中显式携带的自身对应 Token，无法跨连接或跨作用域注销其他会话；但本服务不保证已持有他人合法 HTTP Token 的本地程序无法使用该 Token。
