@@ -280,6 +280,12 @@ def test_websocket_log_summary_does_not_include_payload():
 
 def test_origin_allowed():
     """Verify WebSocket Origin allowlist is exact."""
+    from ukey_bridge import security as _security
+    _security.ALLOWED_ORIGIN_HOSTS = frozenset({
+        "portal-a.example.cn", "www.portal-a.example.cn",
+        "portal-b.example.cn", "www.portal-b.example.cn",
+    })
+    _security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
     from ukey_bridge.server import _origin_allowed
 
     assert _origin_allowed("https://www.portal-a.example.cn")

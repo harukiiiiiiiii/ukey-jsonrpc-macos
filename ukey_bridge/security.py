@@ -13,16 +13,10 @@ from typing import Mapping, Union
 from urllib.parse import unquote, urlsplit
 
 
-ALLOWED_ORIGIN_HOSTS = frozenset({
-    "portal-a.example.cn",
-    "www.portal-a.example.cn",
-    "portal-b.example.cn",
-    "www.portal-b.example.cn",
-})
-ALLOWED_ORIGIN_SUFFIXES = (
-    ".corp.example.cn",
-    ".portal-b.example.cn",
-)
+# Deployers: add the HTTPS origins of the pages that talk to this bridge.
+# Kept neutral in the repository; tests override these at import time.
+ALLOWED_ORIGIN_HOSTS = frozenset()
+ALLOWED_ORIGIN_SUFFIXES = ()
 
 # Chromium extension origin: chrome-extension://<32 a-p chars>
 _EXTENSION_ORIGIN_PATTERN = re.compile(r"^chrome-extension://[a-p]{32}$")

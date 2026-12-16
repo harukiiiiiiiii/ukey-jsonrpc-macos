@@ -24,7 +24,9 @@
         "https://portal-b.example.cn/*",
         "https://*.portal-b.example.cn/*"
       ],
-      "js": ["page-bridge.js"],
+      "js": [
+        "page-bridge.js"
+      ],
       "run_at": "document_start",
       "all_frames": true,
       "world": "MAIN"
@@ -37,7 +39,9 @@
         "https://portal-b.example.cn/*",
         "https://*.portal-b.example.cn/*"
       ],
-      "js": ["inject.js"],
+      "js": [
+        "inject.js"
+      ],
       "run_at": "document_start",
       "all_frames": true
     }

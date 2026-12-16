@@ -20,6 +20,13 @@ from asn1crypto import cms
 
 from ukey_bridge.api_handlers import APIHandler, _REQUEST_TOKEN, _REQUEST_CONNECTION
 from ukey_bridge.config import ServiceConfig, get_config, set_config
+from ukey_bridge import security as _security
+_security.ALLOWED_ORIGIN_HOSTS = frozenset({
+    "portal-a.example.cn", "www.portal-a.example.cn",
+    "portal-b.example.cn", "www.portal-b.example.cn",
+})
+_security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
+
 from ukey_bridge.server import create_app
 
 

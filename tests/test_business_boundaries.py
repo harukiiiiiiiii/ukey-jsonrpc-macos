@@ -2,7 +2,7 @@
 Regression tests for HTTP and file boundaries.
 
 Tests:
-  - Allowed origin validation (strict HTTPS portal-a/corp, extension HTTP, rejection of evil/null/malformed)
+  - Allowed origin validation (strict HTTPS allowlisted origins, extension HTTP, rejection of evil/null/malformed)
   - Preflight and actual response CORS headers
   - Safe public-file resolution (/data/{filename}) with symlink escape, percent encoding, traversal prevention
   - Strict JSON-RPC HTTP boundary (/api, /api/{method}) MIME, JSON format, method, params checks
@@ -19,6 +19,13 @@ from unittest.mock import patch, MagicMock
 from aiohttp.test_utils import AioHTTPTestCase
 
 from ukey_bridge.config import ServiceConfig, get_config, set_config
+from ukey_bridge import security as _security
+_security.ALLOWED_ORIGIN_HOSTS = frozenset({
+    "portal-a.example.cn", "www.portal-a.example.cn",
+    "portal-b.example.cn", "www.portal-b.example.cn",
+})
+_security.ALLOWED_ORIGIN_SUFFIXES = (".corp.example.cn", ".portal-b.example.cn")
+
 from ukey_bridge.security import origin_allowed, resolve_public_file, PublicFileError
 from ukey_bridge.server import create_app, _origin_allowed
 
