@@ -24,5 +24,5 @@ Architecture:
   └─────────────────────────────────┘
 """
 
-__version__ = "2.2.0"
+__version__ = "2.2.1"
 __author__ = "ukey-jsonrpc-macos"

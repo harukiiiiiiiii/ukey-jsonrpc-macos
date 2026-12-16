@@ -12,7 +12,7 @@ DIST_DIR="$ROOT_DIR/dist"
 PKG_ID="io.github.ukey.jsonrpc-macos"
 PKG_NAME="UKey-JSONRPC-Bridge.pkg"
 DMG_NAME="UKey-JSONRPC-Bridge.dmg"
-VERSION="2.2.0"
+VERSION="2.2.1"
 
 SITE_PACKAGES="${SITE_PACKAGES:-$(python3 - <<'PY'
 import site
@@ -58,7 +58,6 @@ rm -rf "/Library/Application Support/UKey-JSONRPC-Bridge"
 rm -rf "/Users/Shared/UKey-Bridge-Extension"
 
 pkgutil --forget io.github.ukey.jsonrpc-macos >/dev/null 2>&1 || true
-pkgutil --forget io.github.ukey.jsonrpc-macos >/dev/null 2>&1 || true
 
 exit 0
 SCRIPT
@@ -87,8 +86,21 @@ LAUNCHER="$BIN_DIR/UKey-JSONRPC-Bridge"
 LAUNCH_AGENTS="$USER_HOME/Library/LaunchAgents"
 PLIST="$LAUNCH_AGENTS/io.github.ukey.jsonrpc-bridge.plist"
 SHARED_EXTENSION="/Users/Shared/UKey-Bridge-Extension"
+ORIGINS_FILE="$USER_HOME/.ukey-bridge/allowed_origins.txt"
 
 mkdir -p "$RUN_DIR" "$LOG_DIR" "$PYCACHE_DIR" "$BIN_DIR" "$LAUNCH_AGENTS" "$SHARED_EXTENSION"
+if [ ! -f "$ORIGINS_FILE" ]; then
+    cat > "$ORIGINS_FILE" <<'ORIGINS'
+# 允许访问本地 UKey 服务的 HTTPS 页面域名白名单（每行一条，支持 # 注释）
+# 修改保存后自动热加载，无需重启服务；重装/升级 pkg 不会覆盖本文件。
+#
+# 示例：
+# example.cn          # 仅匹配 https://example.cn
+# www.example.cn      # 仅匹配 https://www.example.cn
+# .example.cn         # 匹配 https://*.example.cn（等价于 *.example.cn）
+ORIGINS
+    chmod 644 "$ORIGINS_FILE"
+fi
 ditto --norsrc --noextattr "$APP_SRC/ukey_bridge" "$RUN_DIR/ukey_bridge"
 ditto --norsrc --noextattr "$APP_SRC/config" "$RUN_DIR/config"
 ditto --norsrc --noextattr "$APP_SRC/vendor" "$RUN_DIR/vendor"
@@ -214,22 +226,22 @@ install -m 0644 "$ROOT_DIR/docs/安装指南.md" "$STAGE_DIR/dmg/安装指南.md
 cat > "$STAGE_DIR/dmg/README-安装说明.txt" <<'TXT'
 UKey JSON-RPC Bridge 安装说明
 
-1. 双击 UKey-JSONRPC-Bridge.pkg 安装；已安装 2.0 时会自动覆盖升级。
-2. 安装完成后，本地服务会自动启动，原有本地证书会保留。
-3. 首次使用或新证书信任：打开终端执行以下命令将本地证书添加到当前用户信任（若弹出密码请输入 Mac 登录密码）：
+1. 双击 UKey-JSONRPC-Bridge.pkg 安装（未签名包首次打开请右键→打开，或在“系统设置→隐私与安全性”点击“仍要打开”）；已安装旧版时会自动覆盖升级。
+2. 安装完成后，本地服务会自动启动，原有的本地证书和白名单配置会保留。
+3. 配置允许访问的网站域名（按需）：编辑 ~/.ukey-bridge/allowed_origins.txt，每行填一个目标网站域名或子域后缀（如 example.cn、.example.cn），保存即自动热加载，无需重启服务。
+4. 首次使用或新证书信任：打开终端执行以下命令将本地证书添加到当前用户信任（若弹出密码请输入 Mac 登录密码）：
    security add-trusted-cert -r trustRoot -p ssl -k "$HOME/Library/Keychains/login.keychain-db" "$HOME/.ukey-bridge/certs/server.crt"
-4. 完全退出 Chrome（Command + Q）并重新打开，访问验证地址：https://127.0.0.1:21061/health
+5. 完全退出 Chrome（Command + Q）并重新打开，访问验证地址：https://127.0.0.1:21061/health
    页面应直接显示 status: ok 且无证书安全警告（切勿使用点击高级跳过警告的方式）。
-5. 服务地址：https://127.0.0.1:21061
-6. 插入或拔出已支持的 UKey 后，系统会弹出“UKey 已插入 / UKey 已拔出”通知（devices_connected 为 1 表示识别到 UKey）。
-7. macOS 后台项目中会显示为 UKey JSON-RPC Bridge。
-8. Chrome 打开 chrome://extensions，启用“开发者模式”。
-9. 点击“加载已解压的扩展程序”，选择 /Users/Shared/UKey-Bridge-Extension。
-10. 重新打开交易平台证书登录页。
+6. 服务地址：https://127.0.0.1:21061
+7. 插入或拔出已支持的 UKey 后，系统会弹出“UKey 已插入 / UKey 已拔出”通知（devices_connected 为 1 表示识别到 UKey）。
+8. macOS 后台项目中会显示为 UKey JSON-RPC Bridge。
+9. 如页面需要 Chrome 扩展：打开 chrome://extensions，启用“开发者模式”，点击“加载已解压的扩展程序”，选择 /Users/Shared/UKey-Bridge-Extension（并按需在 manifest.json 中配置目标域名）。
+10. 重新打开证书登录页验证。
 
 详细步骤与故障排查请看同目录的“安装指南.md”。
 
-已验证：Longmai GM3000 / 兼容证书登录页面。
+已验证：Longmai GM3000 / Haitai HaiKey（HID）。
 TXT
 
 hdiutil create \
