@@ -24,5 +24,5 @@ Architecture:
   └─────────────────────────────────┘
 """
 
-__version__ = "2.1.2"
-__author__ = "UKey macOS Bridge"
+__version__ = "2.2.0"
+__author__ = "ukey-jsonrpc-macos"

@@ -671,7 +671,7 @@ class APIHandler:
                 else Base64Util.encode(data.encode())}
 
     # ------------------------------------------------------------------
-    # SOF Layer (mirrors XTX SOF_* functions)
+    # SOF Layer (mirrors SOF_* functions)
     # ------------------------------------------------------------------
 
     async def sof_get_user_list(self, params: dict = None) -> dict:
@@ -911,7 +911,7 @@ class APIHandler:
 
     async def sof_get_version(self, params: dict = None) -> dict:
         """SOF_GetVersion/SOF_GetProductVersion."""
-        return {"retVal": "UKey-Bridge-2.1.2", "retValue": "UKey-Bridge-2.1.2"}
+        return {"retVal": "UKey-Bridge-2.2.0", "retValue": "UKey-Bridge-2.2.0"}
 
     async def sof_get_last_error(self, params: dict = None) -> dict:
         """SOF_GetLastError/SOF_GetLastErrMsg."""

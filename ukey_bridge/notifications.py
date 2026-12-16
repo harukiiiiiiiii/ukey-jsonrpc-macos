@@ -1,4 +1,4 @@
-"""macOS user notifications for UKey service events."""
+"""macOS user notifications for UKey bridge service events."""
 
 from __future__ import annotations
 

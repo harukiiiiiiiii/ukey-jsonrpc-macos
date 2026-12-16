@@ -67,7 +67,7 @@ def main() -> int:
 
     step("SM2 签名 (E0 03 7F 30)")
     import hashlib
-    msg = b"ukey-bridge-smoke-test"
+    msg = b"ukey-jsonrpc-macos-smoke-test"
     digest = hashlib.sha256(msg).digest()   # 32 字节，仅用于验证通道；业务用 SM3
     sig = dev.sm2_sign(digest)
     print("  签名:", sig.hex())

@@ -1,11 +1,20 @@
-# UKey 证书环境 — macOS 原生实现
+# UKey JSON-RPC Bridge for macOS
 
-在 macOS 上运行 UKey 证书环境，通过 HID 协议直接与龙脉 GM3000 / 海泰 HaiKey USB Key 通信，
-提供交易平台浏览器侧所需的 HTTPS + WebSocket JSON-RPC 服务。无需 Windows、
-无需虚拟机、无需额外厂商驱动。
+一个在 macOS 上运行本地 HTTPS + WebSocket JSON-RPC 服务的工程，通过 USB HID
+协议直接与特定型号的国产 USB Key 通信。兼容 XTX 规范接口（JSON-RPC 2.0 +
+`wss://127.0.0.1:21061/xtxapp`）以及龙脉 GM3000 / 海泰 HaiKey 的 HID 协议。
+仅用于智能卡/HID 协议互操作性研究。
 
-当前支持龙脉 Longmai GM3000 与海泰 Haitai HaiKey（均在 macOS 真机验证）。
-其它厂商、其它型号或同厂不同固件可能无法使用。
+## 免责声明
+
+本项目**仅用于智能卡/HID 协议互操作性研究**。
+
+- **严禁用于生产级高价值金融/能源交易环境**（包括但不限于电力现货市场交易、
+  银行网银、证券交易等）；
+- 本项目未经过任何形式的安全审计、合规认证或官方授权；
+- 使用者**自行承担一切风控与交易后果**（包括但不限于账户风控触发、交易失败、
+  资金损失、法律纠纷等）；
+- 与任何 USB Key 厂商（含北京数字认证/BJCA、龙脉、海泰）无官方关联。
 
 ## 快速开始
 
@@ -106,12 +115,15 @@ security verify-cert -c "$HOME/.ukey-bridge/certs/server.crt" -p ssl -s 127.0.0.
 
 | 型号 | 厂商 | 传输 | 状态 |
 |------|------|------|------|
-| GM3000 | 龙脉 Longmai | HID | ✅ 完整支持 |
-| HaiKey | 海泰 Haitai (VID 0x5448 / PID 0x0003) | HID | ✅ 完整支持（帧、验 PIN、读证书、SM2 签名）|
+| GM3000 | 龙脉 Longmai (VID 0x055C) | HID | 协议已解析，macOS 真机验证 |
+| HaiKey | 海泰 Haitai (VID 0x5448 / PID 0x0003) | HID | 协议已解析，macOS 真机验证 |
 
-不承诺支持飞天、握奇、其它 CCID/PKCS#11 UKey，也不承诺支持非 GM3000 的龙脉设备。
+以下厂商/型号仅做了静态分析（协议未真机验证）：新天 XToken 3000、林果 3073、
+中天信安 USK218、中昊万德 SmartCA、中昊国芯 CCore。飞天、握奇等 CCID/PKCS#11
+UKey 不在本项目范围内。
 
-海泰 HaiKey 已在 macOS（Apple Silicon）真机验证：证书读取、证书登录（某交易平台交易平台 portal-b.example.cn）通过。
+> ⚠️ 上述"验证"仅指协议可解析、命令可收发，**不构成对任何使用场景的担保**。
+> 详见上方免责声明。
 
 ### 海泰 HaiKey 协议（真机验证）
 
@@ -136,7 +148,7 @@ block   = SM4-ECB-Encrypt(SM4 key, plain)[:16]
 ## 安全与会话说明
 
 - **公开文件访问**：`/data/{filename}` 仅允许访问配置中显式注册的公开文件；禁止任意路径遍历及目录逃逸。
-- **Origin 访问控制**：仅允许受信任的交易平台 HTTPS Origin（即 `portal-a.example.cn`、`www.portal-a.example.cn`、`portal-b.example.cn`、`www.portal-b.example.cn` 以及 `*.corp.example.cn`、`*.portal-b.example.cn`）及本地 Chrome 扩展（HTTP 接口）；无 Origin 的本地 CLI/原生程序同样允许访问，未授权来源将被严格阻断。
+- **Origin 访问控制**：仅允许受信任的 HTTPS Origin（即 `portal-a.example.cn`、`www.portal-a.example.cn`、`portal-b.example.cn`、`www.portal-b.example.cn` 以及 `*.corp.example.cn`、`*.portal-b.example.cn`）及本地 Chrome 扩展（HTTP 接口）；无 Origin 的本地 CLI/原生程序同样允许访问，未授权来源将被严格阻断。
 - **新增平台域名**：接入新交易平台时，若日志出现 `Rejected HTTP origin`，在 `ukey_bridge/security.py` 的 `ALLOWED_ORIGIN_HOSTS` / `ALLOWED_ORIGIN_SUFFIXES` 中补上该域名即可（注意重新安装 pkg 会覆盖，请以仓库版本为准）。
 - **无安装 Token 限制**：本地服务不要求安装授权 Token；此兼容性修复不对无 Origin 的本地程序进行身份认证，也不新增安装授权 Token 要求。
 - **WebSocket 会话绑定**：WebSocket Token 与具体连接 Socket 绑定；Socket 重连、断开或会话超时（30分钟）后旧 Token 立即失效，必须重新认证登录。
@@ -163,4 +175,4 @@ extensions/chrome/      # Chrome 扩展（可选）
 
 ## 许可
 
-MIT License — 基于互操作性考虑开发，与 UKey-Bridge/证书厂商无官方关联。
+MIT License — 独立开发，与任何厂商（含北京数字认证/BJCA、龙脉、海泰）无官方关联。

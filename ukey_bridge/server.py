@@ -573,7 +573,7 @@ def _ensure_localhost_certificate() -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 def main():
-    """Start the UKey certificate environment service."""
+    """Start the UKey JSON-RPC Bridge service."""
     import argparse
 
     parser = argparse.ArgumentParser(

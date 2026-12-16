@@ -2,7 +2,7 @@
 # ============================================================================
 # UKey JSON-RPC Bridge — macOS Installation Script
 # ============================================================================
-# This script installs the macOS-native UKey certificate environment,
+# This script installs the macOS-native UKey JSON-RPC bridge,
 # providing a native macOS local certificate service.
 # ============================================================================
 
